@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Play Rock Paper Scissors against the computer with Best of 5 mode, live scoreboard, sound effects, dark mode, and keyboard controls." />
+  <title>Rock Paper Scissors — IWT Web Game</title>
+
+  <!-- Inline SVG Favicon to prevent 404 requests -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%8A%3C/text%3E%3C/svg%3E" />
+
+  <!-- Google Font: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Top Header: Title & Utility Controls -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">✊✋✌️</span>
+        <div>
+          <h1 class="brand-title">Rock Paper Scissors</h1>
+          <p class="brand-subtitle">Player vs Computer</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button
+          type="button"
+          id="mode-toggle"
+          class="pill-btn"
+          aria-pressed="true"
+          aria-label="Toggle game mode between Best of 5 and Endless"
+          title="Switch between Best of 5 and Endless mode"
+        >
+          <span class="pill-dot" aria-hidden="true"></span>
+          <span id="mode-label">Best of 5</span>
+        </button>
+
+        <button
+          type="button"
+          id="sound-toggle"
+          class="icon-btn"
+          aria-pressed="false"
+          aria-label="Mute or unmute sound effects"
+          title="Toggle Sound (M)"
+        >
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+
+        <button
+          type="button"
+          id="theme-toggle"
+          class="icon-btn"
+          aria-pressed="false"
+          aria-label="Toggle dark or light theme"
+          title="Toggle Dark/Light Mode"
+        >
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Game Card -->
+    <main class="game-card">
+      <!-- Persistent Career Stats & Round Counter -->
+      <section class="meta-bar" aria-label="Match progress and lifetime statistics">
+        <div class="round-badge" id="round-counter" aria-live="polite">
+          Round <span id="round-number">1</span>
+          <span class="round-sub" id="round-target">• First to 3 wins</span>
+        </div>
+
+        <div class="career-stats">
+          <div class="stat-chip" title="Highest consecutive win streak saved in browser">
+            <span class="stat-label">Best Streak</span>
+            <strong id="high-score" class="stat-value">0</strong>
+          </div>
+          <div class="stat-chip" title="Total rounds won across all sessions">
+            <span class="stat-label">Total Wins</span>
+            <strong id="total-wins" class="stat-value">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Scoreboard -->
+      <section class="scoreboard" aria-label="Live Scoreboard">
+        <div class="score-box score-player">
+          <span class="score-label">Player</span>
+          <strong id="player-score" class="score-number">0</strong>
+        </div>
+
+        <div class="score-box score-draws">
+          <span class="score-label">Draws</span>
+          <strong id="draw-score" class="score-number">0</strong>
+        </div>
+
+        <div class="score-box score-computer">
+          <span class="score-label">Computer</span>
+          <strong id="computer-score" class="score-number">0</strong>
+        </div>
+      </section>
+
+      <!-- Battle Arena: Player Choice vs Computer Choice -->
+      <section class="arena" aria-label="Current Round Arena">
+        <div class="fighter-card" id="player-card">
+          <span class="fighter-tag">You</span>
+          <div class="choice-display" id="player-choice-icon" aria-hidden="true">❔</div>
+          <span class="choice-name" id="player-choice-label">Make a move</span>
+        </div>
+
+        <div class="vs-divider" aria-hidden="true">VS</div>
+
+        <div class="fighter-card" id="computer-card">
+          <span class="fighter-tag">Computer</span>
+          <div class="choice-display" id="computer-choice-icon" aria-hidden="true">❔</div>
+          <span class="choice-name" id="computer-choice-label">Waiting...</span>
+        </div>
+      </section>
+
+      <!-- Round Result Banner -->
+      <section class="result-section" aria-live="polite" aria-atomic="true">
+        <div id="result-banner" class="result-banner result-idle">
+          <p id="result-message" class="result-text">Choose Rock, Paper, or Scissors to start!</p>
+        </div>
+      </section>
+
+      <!-- Player Action Controls -->
+      <section class="controls-section" aria-label="Choose your weapon">
+        <div class="choice-buttons" role="group" aria-label="Rock Paper Scissors choices">
+          <button
+            type="button"
+            class="choice-btn"
+            data-choice="rock"
+            aria-label="Choose Rock (Shortcut: R)"
+          >
+            <span class="choice-emoji" aria-hidden="true">✊</span>
+            <span class="choice-text">Rock</span>
+            <kbd class="key-hint">R</kbd>
+          </button>
+
+          <button
+            type="button"
+            class="choice-btn"
+            data-choice="paper"
+            aria-label="Choose Paper (Shortcut: P)"
+          >
+            <span class="choice-emoji" aria-hidden="true">✋</span>
+            <span class="choice-text">Paper</span>
+            <kbd class="key-hint">P</kbd>
+          </button>
+
+          <button
+            type="button"
+            class="choice-btn"
+            data-choice="scissors"
+            aria-label="Choose Scissors (Shortcut: S)"
+          >
+            <span class="choice-emoji" aria-hidden="true">✌️</span>
+            <span class="choice-text">Scissors</span>
+            <kbd class="key-hint">S</kbd>
+          </button>
+        </div>
+
+        <!-- Match End Banner (shown when Best of 5 finishes) -->
+        <div id="match-over-panel" class="match-over-panel hidden" role="status" aria-live="assertive">
+          <h2 id="final-winner-heading" class="final-winner-heading">You Won the Match!</h2>
+          <p id="final-winner-summary" class="final-winner-summary">Final Score: 3 - 1</p>
+          <button type="button" id="play-again-btn" class="primary-btn">
+            Play Again
+          </button>
+        </div>
+
+        <!-- Reset Action -->
+        <div class="utility-actions">
+          <button type="button" id="reset-btn" class="secondary-btn" aria-label="Reset current game scores">
+            ↻ Reset Game
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Keyboard shortcuts: <kbd>R</kbd> Rock · <kbd>P</kbd> Paper · <kbd>S</kbd> Scissors · <kbd>M</kbd> Mute</p>
+      <p class="footer-note">Built with Semantic HTML5, CSS3 &amp; Vanilla JavaScript</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
